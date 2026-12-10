@@ -3,3 +3,5 @@ screenshots/
 playwright-report/
 test-results/
 .DS_Store
+
+public/fonts/

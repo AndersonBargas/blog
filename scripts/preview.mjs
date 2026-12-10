@@ -5,7 +5,7 @@ import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
 
 const root = resolve('public');
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://localhost').pathname;
@@ -31,7 +31,9 @@ try {
       await page.goto(base + '/?seed=873421');
       await page.locator('#regenerate').waitFor({ state: 'visible' });
       assert.equal(await page.locator('h1').innerText(), 'Anderson\nBargas');
-      assert.equal(await page.locator('#contours path').count(), 76);
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await page.evaluate(() => document.fonts.check('800 48px Inter') && document.fonts.check('400 16px "IBM Plex Mono"')));
+      assert.equal(await page.locator('#contours path').count(), 68);
       assert.equal(await page.locator('#seed').innerText(), '873421');
       assert.equal(await page.getByRole('link', { name: 'Rainstorm' }).getAttribute('href'), 'https://github.com/AndersonBargas/rainstorm');
       const bounds = await page.evaluate(() => ({
@@ -39,9 +41,11 @@ try {
         viewport: innerWidth,
         scheme: getComputedStyle(document.documentElement).colorScheme,
         title: document.querySelector('h1').getBoundingClientRect().right,
+        titleOverflow: document.querySelector('h1').scrollWidth > document.querySelector('h1').clientWidth + 1,
       }));
       assert.ok(bounds.scroll <= bounds.viewport + 1, 'Horizontal overflow: ' + JSON.stringify(bounds));
       assert.equal(bounds.scheme, colorScheme);
+      assert.ok(!bounds.titleOverflow, 'Name overflows its column: ' + JSON.stringify(bounds));
       await page.screenshot({ path: 'screenshots/' + device + '-' + colorScheme + '.png', fullPage: true });
       const oldPath = await page.locator('#contours path').first().getAttribute('d');
       await page.locator('#regenerate').click();

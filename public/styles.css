@@ -68,6 +68,7 @@ h1 span { display: block; }
 .art-caption button:hover { color: var(--accent); }
 .explorations { border-top: 1px solid var(--rule); padding-top: 24px; padding-bottom: 46px; }
 .explorations .ruled::after { width: clamp(35px, 6vw, 90px); }
+.projects { display: flex; flex-wrap: wrap; column-gap: clamp(40px, 7vw, 130px); row-gap: 8px; }
 .project h3 { font-size: clamp(31px, 4vw, 58px); letter-spacing: -.045em; line-height: 1.1; margin: 25px 0 11px; }
 .project h3 a { display: inline-flex; gap: .32em; align-items: baseline; }
 .project-arrow { color: var(--accent); font-weight: 400; font-size: .85em; }

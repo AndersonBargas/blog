@@ -5,3 +5,6 @@ test-results/
 .DS_Store
 
 public/fonts/
+public/infernoos/flasher.js
+public/infernoos/flasher.js.LEGAL.txt
+public/infernoos/firmware/

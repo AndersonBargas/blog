@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="InfernoOS for the Seeed reTerminal Sticky: Bell Labs' Inferno running bare-metal on an ESP32-S3 e-paper terminal. Flash it from the browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f2eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191a18" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://andersonbargas.com/infernoos/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="InfernoOS for the reTerminal Sticky">
+  <meta property="og:description" content="Inferno, bare-metal on an ESP32-S3 e-paper terminal. Flash it from the browser.">
+  <meta property="og:url" content="https://andersonbargas.com/infernoos/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/infernoos/infernoos.css">
+  <title>InfernoOS for the reTerminal Sticky — Anderson Bargas</title>
+  <script src="/theme.js" defer></script>
+  <script src="/infernoos/flasher.js" defer></script>
+</head>
+<body class="inferno">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page" id="top">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Anderson Bargas, home">AB<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#flash">Flash</a>
+        <a href="/infernoos/guide/">Guide</a>
+        <a href="https://github.com/AndersonBargas/inferno-sticky">Source <span class="external" aria-hidden="true">↗</span></a>
+        <button class="theme-toggle" type="button" aria-label="Switch color theme" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="inferno-hero" aria-labelledby="title">
+        <div>
+          <p class="eyebrow ruled"><span><a class="crumb" href="/#explorations">Explorations</a> / InfernoOS</span></p>
+          <h1 id="title">Inferno<span>OS</span></h1>
+          <p class="lede">Bell Labs' distributed operating system, running bare-metal on the Seeed reTerminal Sticky: a pocket e-paper terminal built around the ESP32-S3.</p>
+          <p class="lede">Everything is a file, every process has its own namespace, and programs are Limbo compiled to Dis. Here it boots to a shell drawn straight on the glass, with a window manager, Wi-Fi, 9P and updates over the air.</p>
+          <div class="cta">
+            <a href="#flash">Flash from the browser</a>
+            <a href="/infernoos/guide/">Read the guide</a>
+          </div>
+        </div>
+        <dl class="spec" aria-label="Hardware">
+          <dt>SoC</dt><dd>ESP32-S3, dual Xtensa LX7, 80–240 MHz</dd>
+          <dt>Memory</dt><dd>512 KB SRAM + 8 MB PSRAM</dd>
+          <dt>Flash</dt><dd>32 MB (16 MB used)</dd>
+          <dt>Display</dt><dd>800×480 e-paper, 4 tones</dd>
+          <dt>Input</dt><dd>GT911 touch, three buttons</dd>
+          <dt>Kernel</dt><dd>Inferno 4e, no RTOS at runtime</dd>
+          <dt>Code</dt><dd>Dis VM with a JIT to Xtensa</dd>
+        </dl>
+      </section>
+
+      <section class="band" id="flash" aria-labelledby="flash-heading">
+        <h2 class="eyebrow ruled" id="flash-heading">Flash from the browser</h2>
+        <div class="cols">
+          <div class="prose">
+            <h3>Plug in, pick a mode, press the button.</h3>
+            <ol class="steps">
+              <li>Use Chrome, Edge or Opera on a computer. They speak Web Serial; Safari and Firefox do not.</li>
+              <li>Connect the Sticky with a USB-C data cable. Close anything else using its port: a terminal, <code>screen</code>, esptool.</li>
+              <li>Choose <strong>Install</strong> the first time, <strong>Update</strong> after that.</li>
+              <li>Press the button and pick the port named <em>USB JTAG/serial debug unit</em>. The Sticky restarts into InfernoOS when it is done.</li>
+            </ol>
+            <p class="muted">The firmware is the latest release of <a href="https://github.com/AndersonBargas/inferno-sticky/releases">inferno-sticky</a>, built from source by its CI. The page checks every file against the release's SHA-256, and the Sticky checks what it wrote with MD5.</p>
+          </div>
+          <div class="flasher">
+            <div class="fw" id="fw-release" aria-live="polite">
+              <p class="fw-empty">Loading the latest release…</p>
+            </div>
+            <p class="notice" id="flash-unsupported" hidden>This browser has no Web Serial. Open this page in Chrome, Edge or Opera on a desktop to flash, or use esptool as described in the <a href="/infernoos/guide/#esptool">guide</a>.</p>
+            <noscript><p class="notice">The flasher needs JavaScript. Without it, use esptool as described in the <a href="/infernoos/guide/#esptool">guide</a>.</p></noscript>
+            <form class="flash-form" id="flash-form" hidden>
+              <fieldset>
+                <legend>Mode</legend>
+                <label class="choice">
+                  <input type="radio" name="mode" value="install">
+                  <strong>Install</strong>
+                  <span>First time, or a clean start. Writes the whole 16 MB and erases <code>/data</code>: Wi-Fi, keys, tunnel token and settings.</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="mode" value="update">
+                  <strong>Update</strong>
+                  <span>The Sticky already runs InfernoOS, in the A/B layout or the older one-slot layout. Writes everything up to <code>/data</code> and keeps it.</span>
+                </label>
+              </fieldset>
+              <label class="confirm" id="confirm-erase-row" hidden>
+                <input type="checkbox" id="confirm-erase">
+                <span>I understand that <code>/data</code> on this Sticky will be erased.</span>
+              </label>
+              <button class="flash-button" id="flash-button" type="submit" disabled>Connect and install</button>
+              <progress id="flash-progress" max="1" value="0" hidden></progress>
+              <p class="flash-status" id="flash-status" role="status"></p>
+              <details class="flash-log" id="flash-log-box">
+                <summary>Log</summary>
+                <pre id="flash-log"></pre>
+              </details>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="layout-heading">
+        <h2 class="eyebrow ruled" id="layout-heading">What gets written</h2>
+        <div class="cols">
+          <div class="prose">
+            <h3>Two slots, and your data apart.</h3>
+            <p>The flash holds two system slots, A and B, each a kernel with its root file system. Updates over the air write the slot that is not running and keep it only after you confirm it. <code>/data</code> sits in a partition of its own at the end.</p>
+            <p>An update by cable writes everything before <code>/data</code> and leaves it untouched. An install writes the full 16 MB, so <code>/data</code> starts empty. Both write exactly the bytes of the repository's <code>flash.sh</code>.</p>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Partition</th><th>Offset</th><th>Size</th><th>Install</th><th>Update</th></tr></thead>
+              <tbody>
+                <tr><td>bootloader + table</td><td>0x0</td><td>64 KB</td><td>written</td><td>written</td></tr>
+                <tr><td>kernel, slot A</td><td>0x10000</td><td>3 MB</td><td>written</td><td>written</td></tr>
+                <tr><td>kernel, slot B</td><td>0x310000</td><td>3 MB</td><td>erased</td><td>erased</td></tr>
+                <tr><td>root FS, slot A</td><td>0x610000</td><td>4 MB</td><td>written</td><td>written</td></tr>
+                <tr><td>root FS, slot B</td><td>0xA10000</td><td>4 MB</td><td>erased</td><td>erased</td></tr>
+                <tr><td><code>/data</code></td><td>0xE10000</td><td>1.94 MB</td><td>erased</td><td>kept</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="next-heading">
+        <h2 class="eyebrow ruled" id="next-heading">After the first boot</h2>
+        <div class="next">
+          <a href="/infernoos/guide/#first-boot"><strong>First boot</strong><span>The console on the glass, the keyboard, the shell.</span></a>
+          <a href="/infernoos/guide/#wifi"><strong>Wi-Fi</strong><span><code>wifi scan</code>, <code>wifi join</code>, an address by DHCP.</span></a>
+          <a href="/infernoos/guide/#settings"><strong>Settings</strong><span>Power profile, screen scale, charging, sound.</span></a>
+          <a href="/infernoos/guide/#mac"><strong>On a Mac</strong><span>The Sticky's <code>wm</code>, full screen on your computer.</span></a>
+          <a href="/infernoos/guide/#updates"><strong>Updates</strong><span>Over the air, with rollback.</span></a>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="social">
+        <a href="https://github.com/AndersonBargas/inferno-sticky">Source <span class="external" aria-hidden="true">↗</span></a>
+        <a href="https://inferno-os.org/">Inferno <span class="external" aria-hidden="true">↗</span></a>
+      </div>
+      <p class="signature"><span aria-hidden="true"></span>Always exploring</p>
+    </footer>
+  </div>
+</body>
+</html>

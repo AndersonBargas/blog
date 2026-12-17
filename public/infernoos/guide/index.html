@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How to use InfernoOS on the Seeed reTerminal Sticky: flashing, first boot, Wi-Fi, settings, the window manager on a Mac, and updates.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f2eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191a18" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://andersonbargas.com/infernoos/guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="InfernoOS guide — reTerminal Sticky">
+  <meta property="og:description" content="Flashing, first boot, Wi-Fi, settings, the window manager on a Mac, and updates.">
+  <meta property="og:url" content="https://andersonbargas.com/infernoos/guide/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/infernoos/infernoos.css">
+  <title>Guide — InfernoOS for the reTerminal Sticky</title>
+  <script src="/theme.js" defer></script>
+</head>
+<body class="inferno">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page" id="top">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Anderson Bargas, home">AB<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/infernoos/#flash">Flash</a>
+        <a href="/infernoos/guide/" aria-current="page">Guide</a>
+        <a href="https://github.com/AndersonBargas/inferno-sticky">Source <span class="external" aria-hidden="true">↗</span></a>
+        <button class="theme-toggle" type="button" aria-label="Switch color theme" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </nav>
+    </header>
+    <div class="guide">
+      <nav class="toc" aria-label="Guide sections">
+        <p class="eyebrow"><a class="crumb" href="/infernoos/">InfernoOS</a> / Guide</p>
+        <ol>
+          <li><a href="#before">Before you start</a></li>
+          <li><a href="#flash">Flashing</a></li>
+          <li><a href="#esptool">With esptool</a></li>
+          <li><a href="#first-boot">First boot</a></li>
+          <li><a href="#shell">The shell</a></li>
+          <li><a href="#wifi">Wi-Fi</a></li>
+          <li><a href="#settings">Settings</a></li>
+          <li><a href="#neofetch">neofetch</a></li>
+          <li><a href="#mac">wm on a Mac</a></li>
+          <li><a href="#updates">Updates</a></li>
+          <li><a href="#tunnel">Shell in a browser</a></li>
+          <li><a href="#trouble">Troubleshooting</a></li>
+        </ol>
+      </nav>
+      <main class="guide-body prose" id="main">
+        <p class="eyebrow ruled">How to use it</p>
+        <h1>Guide</h1>
+        <p class="lede">From a Sticky out of the box to a shell on its glass, on your Wi-Fi, and on your Mac's screen. Commands go at the <code>;</code> prompt of the Inferno shell.</p>
+
+        <section id="before" aria-labelledby="before-h">
+          <h2 id="before-h">Before you start</h2>
+          <ul>
+            <li>A Seeed reTerminal Sticky (ESP32-S3, 32 MB flash). Other ESP32-S3 boards are not supported by this image.</li>
+            <li>A USB-C <em>data</em> cable. Charge-only cables show no serial port.</li>
+            <li>Chrome, Edge or Opera on macOS, Windows, Linux or ChromeOS, for the web flasher.</li>
+            <li>For Wi-Fi: a 2.4 GHz WPA2 network.</li>
+          </ul>
+          <p>Flashing replaces the factory firmware. To go back to it later, flash Seeed's image with their tools.</p>
+        </section>
+
+        <section id="flash" aria-labelledby="flash-h">
+          <h2 id="flash-h">Flashing</h2>
+          <p>The <a href="/infernoos/#flash">flasher</a> writes the latest release of <a href="https://github.com/AndersonBargas/inferno-sticky/releases">inferno-sticky</a>. It has two modes:</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Mode</th><th>When</th><th>Writes</th><th><code>/data</code></th></tr></thead>
+              <tbody>
+                <tr><td><strong>Install</strong></td><td>first time; a clean start</td><td>0x0 to 16 MB</td><td>erased</td></tr>
+                <tr><td><strong>Update</strong></td><td>the Sticky already runs InfernoOS</td><td>0x0 to 0xE10000</td><td>kept</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>/data</code> holds what you set up on the device: the Wi-Fi network and passphrase (<code>/data/wifi</code>), the keys of the <code>cpu</code> service, the tunnel token and password, and the saved settings. An update keeps all of it and boots slot A with the new system.</p>
+          <p>A Sticky flashed before the A/B layout (one system at <code>0x10000</code> with its root FS at <code>0x410000</code>; the boot log says <code>tabela antiga?</code>) moves to it with <strong>Update</strong>: <code>/data</code> is at <code>0xE10000</code> in both layouts, so it is kept.</p>
+          <p>Use <strong>Install</strong> the first time even if you do not care about data: the factory firmware leaves other bytes where <code>/data</code> lives.</p>
+        </section>
+
+        <section id="esptool" aria-labelledby="esptool-h">
+          <h2 id="esptool-h">With esptool</h2>
+          <p>Every release also carries <code>inferno-sticky-flash.bin</code>, the whole 16 MB image, for the command line:</p>
+<pre><span class="c"># install: erases /data</span>
+esptool.py --chip esp32s3 --baud 921600 write_flash \
+  --flash_mode dio --flash_size 16MB 0x0 inferno-sticky-flash.bin
+
+<span class="c"># update: keeps /data</span>
+head -c $((0xE10000)) inferno-sticky-flash.bin &gt; update.bin
+esptool.py --chip esp32s3 --baud 921600 write_flash \
+  --flash_mode dio --flash_size 16MB 0x0 update.bin</pre>
+          <p>Check the download against the release's <code>SHA256SUMS</code> first. Building from source is in the repository's <a href="https://github.com/AndersonBargas/inferno-sticky#build-host">README</a>.</p>
+        </section>
+
+        <section id="first-boot" aria-labelledby="boot-h">
+          <h2 id="boot-h">First boot</h2>
+          <p>The Sticky boots straight into <code>vt</code>, a text console drawn on the e-paper: 66 columns by 17 rows, a ruler with the clock and the battery, and the Inferno shell behind it.</p>
+          <ul>
+            <li><strong>Tap the text</strong> to open the on-screen keyboard (pt-BR layout, two layers).</li>
+            <li><strong>Up and Down</strong>, the side buttons, walk the command history.</li>
+            <li><strong>Swipe</strong> over the text to scroll back.</li>
+          </ul>
+          <p>Type <code>wm</code> to start the window manager: a toolbar, a menu with the shell, <code>acme</code>, Memory and Settings. <em>Exit</em> in the menu brings you back to the console.</p>
+          <p>The USB port carries the kernel console, and keys typed there reach the console on the glass, which is handy for long commands. The repository's <code>scripts/console.py</code> opens it; <code>screen /dev/cu.usbmodem* 115200</code> works too.</p>
+        </section>
+
+        <section id="shell" aria-labelledby="shell-h">
+          <h2 id="shell-h">The shell</h2>
+          <p>It is Inferno's <code>sh</code>. Most of the usual tools are there: <code>ls</code>, <code>cat</code>, <code>grep</code>, <code>sed</code>, <code>sort</code>, <code>diff</code>, <code>du</code>, <code>ps</code>, <code>kill</code>, <code>gzip</code>, tar, <code>md5sum</code>, <code>cal</code>, <code>webgrab</code> and more. There is no <code>head</code>: use <code>sed 10q</code>.</p>
+<pre>; ls /dev                 <span class="c"># the hardware, as files</span>
+; cat /dev/battery
+; cat /dev/th              <span class="c"># temperature and humidity</span>
+; cat /dev/memstat         <span class="c"># SRAM and PSRAM in use</span>
+; ps
+; ns                       <span class="c"># this process's namespace</span></pre>
+          <p>Files you want to keep go under <code>/data</code>; <code>/tmp</code> lives in RAM and the root is read-only.</p>
+        </section>
+
+        <section id="wifi" aria-labelledby="wifi-h">
+          <h2 id="wifi-h">Wi-Fi</h2>
+          <p>The <code>wifi</code> command shows and changes the link. The passphrase is read from standard input, never from an argument.</p>
+<pre>; wifi scan                                  <span class="c"># networks in range, strongest first</span>
+; echo 'passphrase' | wifi join 'My Network'  <span class="c"># saves /data/wifi and joins</span>
+; wifi                                       <span class="c"># joined network and signal</span></pre>
+          <p><code>join</code> does not set an address. Bring the interface up and ask for one by DHCP:</p>
+<pre>; echo bind ether /net/ether0 &gt; /net/ipifc/clone
+; ip/dhcp /net/ipifc/0
+; cat /net/ipifc/0/local                     <span class="c"># the address you got</span>
+; ndb/dns; ndb/cs                            <span class="c"># names, when you need them</span></pre>
+          <p>The network in <code>/data/wifi</code> is joined at every boot. Other subcommands: <code>wifi -n join 'Cafe'</code> for an open network, <code>wifi leave</code>, <code>wifi known</code>, <code>wifi forget</code>. After joining a different network, run <code>ip/dhcp /net/ipifc/0</code> again.</p>
+        </section>
+
+        <section id="settings" aria-labelledby="settings-h">
+          <h2 id="settings-h">Settings</h2>
+          <p>In the window manager, <em>Settings</em> in the toolbar menu has the power profile, the screen scale and the battery. In the console, <code>settings</code> does the same:</p>
+<pre>; settings                         <span class="c"># menu: type a number and Enter</span>
+; settings status
+; settings power saver             <span class="c"># saver 80 MHz, balanced 160, performance 240</span>
+; settings scale 1                 <span class="c"># 800×480 at 1x, or 2 for 2x; saves and restarts</span></pre>
+          <h3>One command per setting <span class="tag">next release</span></h3>
+          <p>Short commands in the style of <code>wifi</code>: no argument prints the state, a value applies it at once and saves it in <code>/data</code>, and <code>-t</code> changes it only until the next restart.</p>
+<pre>; power                    <span class="c"># balanced  160 MHz</span>
+; power list
+; power saver
+; charge                   <span class="c"># on  78% charging</span>
+; charge off               <span class="c"># for a Sticky that lives on USB</span>
+; scale 1                  <span class="c"># saves /data/scale and restarts</span>
+; sound on                 <span class="c"># a tick when a button is released</span>
+; sound beep 440 200</pre>
+        </section>
+
+        <section id="neofetch" aria-labelledby="neofetch-h">
+          <h2 id="neofetch-h">neofetch</h2>
+          <p>A summary of the system next to the Inferno logo:</p>
+<pre>; neofetch
+        ,           inferno@sticky
+       / \          --------------
+      /   \  ,      OS:       Inferno Fourth Edition (20151010)
+  ,  / /^\ \/ \     Kernel:   inferno 52ef8c68
+ / \/ /   \   /\    Host:     ESP32-S3
+|   \ \   / \/  |   Uptime:   23s
+ \   \ \ / /   /    Procs:    2
+  '-._\ V /_.-'     Shell:    sh
+      '---'         CPU:      Xtensa LX7 x2
+                    JIT:      on (Xtensa)
+                    Memory:   main 272K heap 51K image 0K</pre>
+        </section>
+
+        <section id="mac" aria-labelledby="mac-h">
+          <h2 id="mac-h">The Sticky's wm on a Mac</h2>
+          <p>Inferno's <code>cpu</code> runs a program on one machine using another machine's screen, mouse and keyboard. With it, <code>wm</code> runs on the Sticky (its CPU, memory, files and sensors) and draws on your Mac, full screen, at the Mac's resolution. Authentication uses Inferno certificates from one signer.</p>
+          <p>The <code>sticky-wm</code> script does the whole Mac side. The first run builds <a href="https://github.com/pkreyenhop/inferno64sdl">inferno64sdl</a> (a 64-bit Inferno with SDL3) in <code>~/.sticky-wm</code>, creates the signer and both certificates, and prints one line to paste into the Sticky's console. That line stores the key in <code>/data</code> and starts the <code>cpu</code> service. Later runs just open the screen.</p>
+<pre>curl -fsSL https://raw.githubusercontent.com/AndersonBargas/inferno-sticky/master/scripts/sticky-wm -o ~/sticky-wm
+chmod +x ~/sticky-wm
+~/sticky-wm 192.168.1.128        <span class="c"># the Sticky's address</span></pre>
+          <p>It needs Homebrew and the Xcode command line tools. <code>--janela</code> opens a 1600×1000 window instead of full screen; <code>--chaves-novas</code> makes new certificates. After the Sticky restarts, start the service again on its console:</p>
+<pre>; sh /lib/cpusrv &amp;</pre>
+          <p>The manual steps, and Linux, are in <a href="https://github.com/AndersonBargas/inferno-sticky/blob/master/docs/cpu.md">docs/cpu.md</a>.</p>
+        </section>
+
+        <section id="updates" aria-labelledby="updates-h">
+          <h2 id="updates-h">Updates</h2>
+          <p><strong>By cable:</strong> the flasher's <em>Update</em> mode. It keeps <code>/data</code>, and it is also the way back if both slots ever go bad.</p>
+          <p><strong>Over the air:</strong> the Sticky writes a new kernel and root FS into the slot it is not running, boots it on trial, and returns to the old one by itself unless you confirm. Serve a release's <code>kernel.bin</code> and <code>rootfs.img</code> over 9P from any computer (the repository's <code>scripts/serve9p.py</code> does it), then:</p>
+<pre>; mount -A tcp!192.168.1.10!5640 /n/host
+; cat /n/host/kernel.bin &gt;/dev/otakernel
+; cat /n/host/rootfs.img &gt;/dev/otarootfs
+; echo commit &gt;/dev/otactl      <span class="c"># checks both images first</span>
+; echo reboot &gt;/dev/otactl
+<span class="c">… after the new system is up:</span>
+; echo confirm &gt;/dev/otactl     <span class="c"># within 10 minutes, or it rolls back</span></pre>
+          <p><code>cat /dev/ota</code> shows the running version and both slots. Details in <a href="https://github.com/AndersonBargas/inferno-sticky/blob/master/docs/ota.md">docs/ota.md</a>.</p>
+        </section>
+
+        <section id="tunnel" aria-labelledby="tunnel-h">
+          <h2 id="tunnel-h">A shell in a browser</h2>
+          <p><code>cftunnel</code> is a native Cloudflare Tunnel client. Without an account it gets a temporary <em>trycloudflare.com</em> address that opens a terminal page; after the password, it is the Sticky's shell.</p>
+<pre>; echo 'a long password' &gt; /data/cftunnel.pass   <span class="c"># once; 8 characters or more</span>
+; ndb/dns; ndb/cs
+; cftunnel inferno_shell &amp;
+cftunnel: your quick tunnel is at https://words-words-words.trycloudflare.com</pre>
+          <p>The address is public, so the password is what keeps others out. Named tunnels, tokens and remote 9P are in <a href="https://github.com/AndersonBargas/inferno-sticky/blob/master/docs/cftunnel.md">docs/cftunnel.md</a>.</p>
+        </section>
+
+        <section id="trouble" aria-labelledby="trouble-h">
+          <h2 id="trouble-h">Troubleshooting</h2>
+          <ul>
+            <li><strong>No port in the dialog.</strong> Try another cable (many only charge) and another USB port. The Sticky shows up as <em>USB JTAG/serial debug unit</em>.</li>
+            <li><strong>The port is busy.</strong> Close terminals, <code>screen</code>, esptool or another tab using it, then unplug and plug the Sticky back.</li>
+            <li><strong>It fails while connecting.</strong> Unplug, plug back and try again. The flasher resets the chip into its ROM bootloader by itself over USB.</li>
+            <li><strong>It stopped halfway.</strong> Nothing is lost that a new run cannot fix: flash again with the same mode.</li>
+            <li><strong>Wi-Fi stopped after an install.</strong> An install erases <code>/data</code>: run <code>wifi join</code> again.</li>
+            <li><strong>Something else.</strong> <a href="https://github.com/AndersonBargas/inferno-sticky/issues">Open an issue</a> with the flasher's log.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+    <footer class="footer">
+      <div class="social">
+        <a href="https://github.com/AndersonBargas/inferno-sticky">Source <span class="external" aria-hidden="true">↗</span></a>
+        <a href="https://inferno-os.org/">Inferno <span class="external" aria-hidden="true">↗</span></a>
+      </div>
+      <p class="signature"><span aria-hidden="true"></span>Always exploring</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -17,6 +17,7 @@
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <title>Anderson Bargas — People, systems, and curiosity.</title>
+  <script src="theme.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body>
@@ -66,10 +67,16 @@
       </section>
       <section class="explorations" id="explorations" aria-labelledby="explorations-heading">
         <h2 class="eyebrow ruled" id="explorations-heading">Current explorations</h2>
-        <article class="project">
-          <h3><a href="https://github.com/AndersonBargas/rainstorm">Rainstorm <span class="project-arrow" aria-hidden="true">↗</span></a></h3>
-          <p class="project-meta">Open source / Go / Embedded databases</p>
-        </article>
+        <div class="projects">
+          <article class="project">
+            <h3><a href="https://github.com/AndersonBargas/rainstorm">Rainstorm <span class="project-arrow" aria-hidden="true">↗</span></a></h3>
+            <p class="project-meta">Open source / Go / Embedded databases</p>
+          </article>
+          <article class="project">
+            <h3><a href="/infernoos/">InfernoOS <span class="project-arrow" aria-hidden="true">→</span></a></h3>
+            <p class="project-meta">Operating systems / ESP32-S3 / E-paper</p>
+          </article>
+        </div>
       </section>
     </main>
     <footer class="footer">

@@ -81,6 +81,7 @@
             </table>
           </div>
           <p><code>/data</code> holds what you set up on the device: the Wi-Fi network and passphrase (<code>/data/wifi</code>), the keys of the <code>cpu</code> service, the tunnel token and password, and the saved settings. An update keeps all of it and boots slot A with the new system.</p>
+          <p>A Sticky flashed before the A/B layout (one system at <code>0x10000</code> with its root FS at <code>0x410000</code>; the boot log says <code>tabela antiga?</code>) moves to it with <strong>Update</strong>: <code>/data</code> is at <code>0xE10000</code> in both layouts, so it is kept.</p>
           <p>Use <strong>Install</strong> the first time even if you do not care about data: the factory firmware leaves other bytes where <code>/data</code> lives.</p>
         </section>
 

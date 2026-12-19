@@ -81,7 +81,7 @@
             </table>
           </div>
           <p><code>/data</code> holds what you set up on the device: the Wi-Fi network and passphrase (<code>/data/wifi</code>), the keys of the <code>cpu</code> service, the tunnel token and password, and the saved settings. An update keeps all of it and boots slot A with the new system.</p>
-          <p>A Sticky flashed before the A/B layout (one system at <code>0x10000</code> with its root FS at <code>0x410000</code>; the boot log says <code>tabela antiga?</code>) moves to it with <strong>Update</strong>: <code>/data</code> is at <code>0xE10000</code> in both layouts, so it is kept.</p>
+          <p>A Sticky flashed before the A/B layout (one system at <code>0x10000</code> with its root FS at <code>0x410000</code>) moves to it with <strong>Update</strong>: <code>/data</code> is at <code>0xE10000</code> in both layouts, so it is kept.</p>
           <p>Use <strong>Install</strong> the first time even if you do not care about data: the factory firmware leaves other bytes where <code>/data</code> lives.</p>
         </section>
 
@@ -180,7 +180,7 @@ esptool.py --chip esp32s3 --baud 921600 write_flash \
 <pre>curl -fsSL https://raw.githubusercontent.com/AndersonBargas/inferno-sticky/master/scripts/sticky-wm -o ~/sticky-wm
 chmod +x ~/sticky-wm
 ~/sticky-wm 192.168.1.128        <span class="c"># the Sticky's address</span></pre>
-          <p>It needs Homebrew and the Xcode command line tools. <code>--janela</code> opens a 1600×1000 window instead of full screen; <code>--chaves-novas</code> makes new certificates. After the Sticky restarts, start the service again on its console:</p>
+          <p>It needs Homebrew and the Xcode command line tools. <code>--window</code> opens a 1600×1000 window instead of full screen; <code>--new-keys</code> makes new certificates. After the Sticky restarts, start the service again on its console:</p>
 <pre>; sh /lib/cpusrv &amp;</pre>
           <p>The manual steps, and Linux, are in <a href="https://github.com/AndersonBargas/inferno-sticky/blob/master/docs/cpu.md">docs/cpu.md</a>.</p>
         </section>
